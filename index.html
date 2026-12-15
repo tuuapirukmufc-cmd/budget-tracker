@@ -753,7 +753,8 @@ tr.debt-excluded .toggle-sw .slider{background:#555}
 
 
 
-.owner-select{width:100%;min-width:0;max-width:108px;font-size:11px;padding:6px 20px 6px 7px;border-radius:9px}
+.owner-td{padding-left:4px!important;padding-right:4px!important}
+.owner-select{width:100%;min-width:0;max-width:140px;font-size:11px;padding:6px 15px 6px 6px;border-radius:9px;text-overflow:ellipsis}
 .owner-summary-list{display:grid;gap:8px}
 .owner-summary-row{padding:8px 10px;border:1px solid var(--g200);border-radius:10px;background:var(--g50)}
 .owner-summary-label{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;align-items:center;font-size:11px}
@@ -763,7 +764,8 @@ tr.debt-excluded .toggle-sw .slider{background:#555}
 .owner-summary-bar{height:6px;background:var(--g100);border-radius:99px;overflow:hidden;margin-top:6px}
 .owner-summary-bar span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa);border-radius:99px}
 @media(max-width:700px){
-  .owner-select{max-width:94px;font-size:10px;padding-left:5px;padding-right:16px}
+  .owner-select{max-width:112px;padding-left:5px;padding-right:13px}
+  th.owner-th{width:112px!important;min-width:112px}
 }
 
 /* ── Vehicle maintenance ── */
@@ -3962,14 +3964,14 @@ function renderBBody(id,headId,items,type){
   const si=sortIcon.bind(null,'budget',type);
   const headEl=document.getElementById(headId);
   if(headEl)headEl.innerHTML=`
-    <th style="width:${type==='expense'?'18':'30'}%;cursor:pointer" onclick="sortBy('budget','${type}','name')">รายการ ${si('name')}</th>
+    <th style="width:${type==='expense'?'15':'30'}%;cursor:pointer" onclick="sortBy('budget','${type}','name')">รายการ ${si('name')}</th>
     <th style="width:${type==='expense'?'7':'12'}%;cursor:pointer" onclick="sortBy('budget','${type}','tag')">หมวดหมู่ ${si('tag')}</th>
     ${type==='expense'?`<th style="width:8%;cursor:pointer" onclick="sortBy('budget','${type}','expType')">ประเภทรายจ่าย ${si('expType')}</th>`:''}
     <th style="width:${type==='expense'?'9':'11'}%">วันที่</th>
     <th style="width:${type==='expense'?'9':'13'}%;cursor:pointer;text-align:right">จำนวน ${si('amount')}</th>
     <th style="width:${type==='expense'?'6':'9'}%;text-align:center">${type==='income'?'รับแล้ว':'จ่ายแล้ว'}</th>
     <th style="width:${type==='expense'?'7':'0'}%;text-align:center;${type==='income'?'display:none':''}">จ่ายผ่าน</th>
-    ${type==='expense'?'<th style="width:10%;text-align:center">ผู้รับผิดชอบ</th>':''}
+    ${type==='expense'?'<th class="owner-th" style="width:13%;text-align:center">ผู้รับผิดชอบ</th>':''}
     <th style="width:${type==='expense'?'10':'21'}%">หมายเหตุ</th>
     ${type==='expense'?'<th style="width:10%;text-align:center">ความจำเป็น</th>':''}
     <th style="width:${type==='expense'?'6':'9'}%;text-align:center">✏</th>`;
@@ -4000,7 +4002,7 @@ function renderBBody(id,headId,items,type){
       <td class="tr ${type==='income'?'ag':'ac'}">${fmt(item.amount)}</td>
       <td class="tc">${paidCell}</td>
       <td class="tc" style="${type==='income'?'display:none':''}">${pmBadge}</td>
-      ${type==='expense'?`<td class="tc"><select class="styled owner-select" onchange="setBudgetOwner(${item.id},this.value)" title="ผู้รับผิดชอบ">${getOwners().map(n=>`<option value="${n.replace(/"/g,'&quot;')}" ${(item.owner||'ไม่ระบุ')===n?'selected':''}>👤 ${n}</option>`).join('')}</select></td>`:''}
+      ${type==='expense'?`<td class="tc owner-td"><select class="styled owner-select" onchange="setBudgetOwner(${item.id},this.value)" title="ผู้รับผิดชอบ">${getOwners().map(n=>`<option value="${n.replace(/"/g,'&quot;')}" ${(item.owner||'ไม่ระบุ')===n?'selected':''}>${n}</option>`).join('')}</select></td>`:''}
       <td style="font-size:12px;color:var(--g400)">${item.note||'—'}</td>
       ${type==='expense'?`<td class="tc"><select class="styled necessity-select ${necessityClass(item.necessity||'จำเป็น')}" style="${necessityStyle(item.necessity||'จำเป็น')}" onchange="setBudgetNecessity(${item.id},this.value);this.className='styled necessity-select '+necessityClass(this.value);this.style.cssText=necessityStyle(this.value)">${getNecessities().map(n=>`<option value="${n.replace(/"/g,'&quot;')}" ${(item.necessity||'จำเป็น')===n?'selected':''}>${necessityLabel(n)}</option>`).join('')}</select></td>`:''}
       <td class="tc">${noSort?reorderBtns(`reorderBudgetItem('${type}',${item.id},-1)`,`reorderBudgetItem('${type}',${item.id},1)`,i>0,i<sorted.length-1):''}<button class="icon-btn" onclick="openBM('${type}',${item.id})">✏</button></td>
