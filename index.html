@@ -1046,11 +1046,6 @@ tr.debt-excluded .toggle-sw .slider{background:#555}
       </div>
     </div>
   </div>
-  <div class="budget-tabs">
-    <button type="button" class="budget-tab active" id="budget-tab-main" onclick="showBudgetSection('main')">🧾 รายรับ - รายจ่าย</button>
-    <button type="button" class="budget-tab" id="budget-tab-shopping" onclick="showBudgetSection('shopping')">🛒 ซื้อของเข้าบ้าน</button>
-    <button type="button" class="budget-tab" id="budget-tab-vehicle" onclick="showBudgetSection('vehicle')">🚗 บำรุงรักษารถ</button>
-  </div>
   <div id="budget-main-panel">
   <div class="cards c4">
     <div class="card"><div class="lbl">รายรับ</div><div class="val vg" id="s-inc">฿0</div></div>
@@ -1111,56 +1106,6 @@ tr.debt-excluded .toggle-sw .slider{background:#555}
     </tr></thead><tbody id="exp-body"></tbody></table>
     <div class="tfoot"><span>รวมรายจ่าย</span><strong id="exp-tot">฿0</strong></div>
   </div>
-  </div>
-  <div id="budget-shopping-panel" style="display:none">
-    <div class="shopping-head">
-      <div><h3>🛒 เช็กลิสต์ซื้อของเข้าบ้าน</h3><div class="sub">รายการซื้อของแยกตามปี / เดือนเดียวกับหน้ารายรับ - รายจ่าย</div></div>
-      <button class="btn btn-pri btn-sm" onclick="openShoppingItem()">+ เพิ่มรายการ</button>
-    </div>
-    <div class="shopping-summary cards c4">
-      <div class="card"><div class="lbl">รายการทั้งหมด</div><div class="val vb" id="shop-count">0</div></div>
-      <div class="card"><div class="lbl">รวมทั้งหมด</div><div class="val vc" id="shop-total">฿0</div></div>
-      <div class="card"><div class="lbl">ซื้อแล้ว</div><div class="val vg" id="shop-bought">0</div></div>
-      <div class="card"><div class="lbl">ยังเหลือ</div><div class="val vo" id="shop-left">0</div></div>
-    </div>
-    <div class="sec shopping-table-card">
-      <div class="sec-head"><span class="sec-title"><span class="dot dg"></span>รายการซื้อของเดือนนี้</span><strong id="shop-month-total" class="shopping-month-total">รวม ฿0</strong></div>
-      <div class="table-scroll">
-      <table class="tbl shopping-table"><thead><tr><th style="width:6%;text-align:center">ซื้อ</th><th style="width:34%">รายการ</th><th style="width:15%;text-align:right">ราคา</th><th style="width:10%;text-align:center">จำนวน</th><th style="width:15%;text-align:right">รวม</th><th style="width:14%">ลิงก์ซื้อ</th><th style="width:6%;text-align:center">✏</th></tr></thead><tbody id="shopping-body"></tbody></table>
-      </div>
-      <div class="tfoot"><span>รวมราคาซื้อของเดือนนี้</span><strong id="shopping-grand-total">฿0</strong></div>
-    </div>
-  </div>
-
-
-  <div id="budget-vehicle-panel" style="display:none">
-    <div class="sec" style="margin-bottom:12px">
-      <div class="sec-head" style="gap:10px;flex-wrap:wrap">
-        <span class="sec-title"><span class="dot db"></span>🚗 รถที่ลงทะเบียน</span>
-        <button class="btn btn-pri btn-sm" onclick="openVehicle()">+ ลงทะเบียนรถ</button>
-      </div>
-      <div class="vehicle-hint"><span class="vehicle-hint-ic">💡</span><span>ลงทะเบียนรถไว้ด้านบนก่อน แล้วจึงเลือกคันรถเพื่อบันทึกประวัติบำรุงรักษา</span></div>
-      <div id="vehicle-reg-list"></div>
-    </div>
-
-    <div class="cards c4 vehicle-summary">
-      <div class="card"><div class="lbl">รถที่ลงทะเบียน</div><div class="val vb" id="vehicle-count">0 คัน</div></div>
-      <div class="card"><div class="lbl">รายการเดือนนี้</div><div class="val vc" id="vehicle-maint-count">0 รายการ</div></div>
-      <div class="card"><div class="lbl">ค่าบำรุงเดือนนี้</div><div class="val vo" id="vehicle-maint-total">฿0</div></div>
-      <div class="card"><div class="lbl">รุ่นที่มีรายการ</div><div class="val vg" id="vehicle-model-count">0 รุ่น</div></div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-head" style="gap:10px;flex-wrap:wrap">
-        <span class="sec-title"><span class="dot dg"></span>ประวัติบำรุงรักษาเดือนนี้</span>
-        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
-          <select class="styled" id="vehicle-model-filter" onchange="renderVehicleMaintenance()" style="min-width:150px"><option value="">ทุกรุ่น</option></select>
-          <button class="btn btn-pri btn-sm" onclick="openVehicleMaintenance()">+ เพิ่มรายการบำรุงรักษา</button>
-        </div>
-      </div>
-      <div id="vehicle-maint-groups"></div>
-      <div class="tfoot"><span>รวมค่าบำรุงเดือนนี้</span><strong id="vehicle-maint-foot">฿0</strong></div>
-    </div>
   </div>
 </div>
 
