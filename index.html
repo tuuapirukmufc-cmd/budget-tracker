@@ -3679,7 +3679,7 @@ function renderBudget(){
 
 function renderNecessityMonthlySummary(year,month){
   const y=Number(year)||cy;
-  const m=Number(month)||cm;
+  const m=(month===undefined||month===null||month==='')?cm:Number(month);
   const d=getMI(y,m)||{expense:[]};
   let need=0,un=0,other=0;
   (d.expense||[]).forEach(item=>{
@@ -3700,11 +3700,11 @@ function renderNecessityMonthlySummary(year,month){
   setW('nc-needed',need); setW('nc-unneeded',un); setW('nc-other',other);
   set('necessity-current-total',total);
   const period=document.getElementById('necessity-current-period');
-  if(period)period.textContent=`${MN[m-1]} ${y+543} • รายจ่ายรวม ${fmt(total)}`;
+  if(period)period.textContent=`${MN[m]} ${y+543} • รายจ่ายรวม ${fmt(total)}`;
 }
 function renderOwnerMonthlySummary(year,month){
   const y=Number(year)||cy;
-  const m=Number(month)||cm;
+  const m=(month===undefined||month===null||month==='')?cm:Number(month);
   const d=getMI(y,m)||{expense:[]};
   const totals={};
   (d.expense||[]).forEach(item=>{
@@ -3717,7 +3717,7 @@ function renderOwnerMonthlySummary(year,month){
   const totalEl=document.getElementById('owner-current-total');
   if(totalEl)totalEl.textContent=`รวม ${fmt(total)}`;
   const period=document.getElementById('owner-current-period');
-  if(period)period.textContent=`${MN[m-1]} ${y+543} • รายจ่ายรวม ${fmt(total)}`;
+  if(period)period.textContent=`${MN[m]} ${y+543} • รายจ่ายรวม ${fmt(total)}`;
   const list=document.getElementById('owner-current-list');
   if(!list)return;
   if(!rows.length){
