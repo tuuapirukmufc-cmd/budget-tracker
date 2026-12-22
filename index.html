@@ -2254,6 +2254,16 @@ tr.debt-excluded .toggle-sw .slider{background:#555}
   #debttrack-panel .dt-row2>details{max-width:none}
 }
 </style>
+<style id="todo-sub-got-style">
+.todo-sub-item .sub-chk{display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
+.todo-sub-item .sub-chk input{width:16px;height:16px;cursor:pointer;accent-color:#16a34a;margin:0}
+.todo-sub-item.got{background:#F0FDF4;border-color:#BBF7D0}
+.todo-sub-item.got .sub-name{text-decoration:line-through;color:var(--g400)}
+.todo-sub-item.got .sub-detail{color:var(--g400)}
+.todo-sub-item.got .sub-price{color:#15803d}
+.todo-sub-head .sub-got{color:#15803d}
+@media(max-width:900px){.todo-sub-item{grid-template-columns:22px minmax(0,1fr) auto}.todo-sub-item .sub-detail{grid-column:2/-1;grid-row:2}}
+</style>
 <!-- Debt tracker: บันทึกการชำระ -->
 <div class="ov" id="dt-pay-ov"><div class="modal">
   <span class="modal-drag"></span>
@@ -4620,7 +4630,7 @@ let todoSubDraft=[];
 function todoEsc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
 function todoEscAttr(v){return todoEsc(v)}
 function normalizeTodoSubs(item){
-  return Array.isArray(item?.subItems)?item.subItems.map(x=>({name:String(x?.name||''),detail:String(x?.detail||''),price:Math.max(0,parseFloat(x?.price)||0)})):[];
+  return Array.isArray(item?.subItems)?item.subItems.map(x=>({name:String(x?.name||''),detail:String(x?.detail||''),price:Math.max(0,parseFloat(x?.price)||0),done:!!x?.done})):[];
 }
 function renderTodoSubEditor(){
   const box=document.getElementById('tm-subitems');if(!box)return;
@@ -4644,7 +4654,7 @@ function syncTodoMainPrice(){
     el.title='';
   }
 }
-function addTodoSubRow(){todoSubDraft.push({name:'',detail:'',price:0});renderTodoSubEditor()}
+function addTodoSubRow(){todoSubDraft.push({name:'',detail:'',price:0,done:false});renderTodoSubEditor()}
 function removeTodoSubRow(i){todoSubDraft.splice(i,1);renderTodoSubEditor()}
 function setTodoSub(i,field,value){
   if(!todoSubDraft[i])return;
@@ -4674,7 +4684,7 @@ function openTM(id){
 async function saveTodoItem(){
   const name=(document.getElementById('tm-name').value||'').trim();if(!name)return;
   const saveId=tEId||(getTodos().length?Math.max(...getTodos().map(i=>i.id))+1:1);
-  const subItems=todoSubDraft.map(x=>({name:String(x.name||'').trim(),detail:String(x.detail||'').trim(),price:Math.max(0,parseFloat(x.price)||0)})).filter(x=>x.name||x.detail||x.price);
+  const subItems=todoSubDraft.map(x=>({name:String(x.name||'').trim(),detail:String(x.detail||'').trim(),price:Math.max(0,parseFloat(x.price)||0),done:!!x.done})).filter(x=>x.name||x.detail||x.price);
   const obj={name,user:(document.getElementById('tm-user').value||'').trim(),subItems,due:document.getElementById('tm-due').value,time:document.getElementById('tm-time').value,
     price:parseFloat(document.getElementById('tm-price').value)||0,priceIncludesSubs:true,
     createdDate:document.getElementById('tm-created').value||new Date().toISOString().slice(0,10),
@@ -4699,6 +4709,13 @@ function deleteTodoItem(){
   saveTodos(getTodos().filter(i=>i.id!==tEId));
   addHist('todo','ลบ',`${item?.name||''}`);
   closeOv('tm-ov');
+  renderTodo();
+}
+function toggleTodoSub(id,n){
+  const t=getTodos(),idx=t.findIndex(i=>i.id===id);if(idx<0||!Array.isArray(t[idx].subItems)||!t[idx].subItems[n])return;
+  t[idx].subItems[n].done=!t[idx].subItems[n].done;
+  saveTodos(t);
+  addHist('todo','แก้ไข',`${t[idx].name} — ${t[idx].subItems[n].name||'รายการรอง'} ${t[idx].subItems[n].done?'ได้รับแล้ว':'ยังไม่ได้รับ'}`);
   renderTodo();
 }
 function toggleTodoDone(id){
@@ -4729,7 +4746,8 @@ function renderTodoRow(t,i,groupLen,today){
   const subTotal=subs.reduce((a,x)=>a+(parseFloat(x.price)||0),0);
   const totalPrice=t.priceIncludesSubs?(parseFloat(t.price)||0):((parseFloat(t.price)||0)+subTotal);
   const priceLabel=totalPrice?fmt(totalPrice):'—';
-  const subHtml=subs.length?`<tr class="todo-sub-row ${t.done?'dim':''}"><td colspan="12"><div class="todo-sub-panel"><div class="todo-sub-head"><strong>📦 รายละเอียดย่อย</strong><span>${subs.length} รายการ · รวม ${fmt(subTotal)}</span></div><div class="todo-sub-grid">${subs.map((x,n)=>`<div class="todo-sub-item"><span class="sub-no">${n+1}</span><span class="sub-name">${todoEsc(x.name||'รายการรอง')}</span><span class="sub-detail">${todoEsc(x.detail||'—')}</span><span class="sub-price">${x.price?fmt(x.price):'—'}</span></div>`).join('')}</div></div></td></tr>`:'';
+  const subDone=subs.filter(x=>x.done).length,subDoneAmt=subs.reduce((a,x)=>a+(x.done?(parseFloat(x.price)||0):0),0);
+  const subHtml=subs.length?`<tr class="todo-sub-row ${t.done?'dim':''}"><td colspan="12"><div class="todo-sub-panel"><div class="todo-sub-head"><strong>📦 รายละเอียดย่อย</strong><span><b class="sub-got">ได้รับแล้ว ${subDone}/${subs.length}${subDoneAmt?' · '+fmt(subDoneAmt):''}</b> · รวม ${fmt(subTotal)}</span></div><div class="todo-sub-grid">${subs.map((x,n)=>`<div class="todo-sub-item${x.done?' got':''}"><label class="sub-chk" title="ติ๊กเมื่อได้รับแล้ว"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTodoSub(${t.id},${n})"></label><span class="sub-name">${todoEsc(x.name||'รายการรอง')}</span><span class="sub-detail">${todoEsc(x.detail||'—')}</span><span class="sub-price">${x.price?fmt(x.price):'—'}</span></div>`).join('')}</div></div></td></tr>`:'';
   const createdLabel=t.createdDate?new Date(t.createdDate+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'—';
   return{isOverdue,isSoon,html:`<tr class="${t.done?'dim':''}">
     <td class="tc"><div class="chk"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodoDone(${t.id})"></div></td>
