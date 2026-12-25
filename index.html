@@ -3545,7 +3545,7 @@ async function saveBudget(){
   const recurring=document.getElementById('bm-recurring').checked;
   const lockAmount=recurring&&document.getElementById('bm-lock-amt').checked;
   if(amount<0)return;
-  const t=getTmpls(),isTmpl=bEId&&t[bEType].some(i=>i.id===bEId);
+  const t=getTmpls(),inAddNow=!!bEId&&(getOv(cy,cm)[bEType+'_add']||[]).some(i=>i.id===bEId),isTmpl=!!bEId&&!inAddNow&&t[bEType].some(i=>i.id===bEId);
   // รายการประจำมีช่วงเวลาที่มีผล: เริ่มตั้งแต่เดือนที่สร้าง และถ้าหยุด จะไม่ย้อนลบประวัติเดือนเก่า
   // ถ้าไม่ล็อคยอด — ยอดในต้นแบบตั้งเป็น 0 (ต้องกรอกใหม่ทุกเดือน) / ถ้าล็อคยอด — เก็บยอดจริงไว้ในต้นแบบ ใช้ซ้ำทุกเดือน
   const structTmpl=(id,oldItem)=>({
@@ -3574,8 +3574,9 @@ async function saveBudget(){
     }else if(!isTmpl&&recurring){
       // แปลงรายการเฉพาะเดือนนี้ ให้กลายเป็นรายการประจำทุกเดือน (คงรหัสเดิมไว้)
       const o=getOv(cy,cm);const k=bEType+'_add';o[k]=(o[k]||[]).filter(i=>i.id!==bEId);saveOv(cy,cm,o);
-      const nt={...t,[bEType]:[...t[bEType],structTmpl(bEId,null)]};saveTmpls(nt);
-      if(!lockAmount)saveMonthlyAmt(bEId);
+      const nid=t[bEType].some(i=>i.id===bEId)?Date.now():bEId; // กัน id ซ้ำกับต้นแบบเดิมที่เคยเลิกไปแล้ว
+      const nt={...t,[bEType]:[...t[bEType],structTmpl(nid,null)]};saveTmpls(nt);
+      if(!lockAmount)saveMonthlyAmt(nid);
     }else{
       const o=getOv(cy,cm);const k=bEType+'_add';o[k]=(o[k]||[]).map(i=>i.id===bEId?{...i,name,amount,subItems,dueDay,tag,expType,note,necessity,payMethod,owner}:i);saveOv(cy,cm,o);
     }
@@ -3615,7 +3616,9 @@ function clearItemAmtOverrides(type,id){
   }
 }
 function delBudget(){
-  const t=getTmpls(),isTmpl=t[bEType].some(i=>i.id===bEId);
+  const t=getTmpls();
+  const inAdd=(getOv(cy,cm)[bEType+'_add']||[]).some(i=>i.id===bEId); // รายการเฉพาะเดือนนี้ (เกิดจากเลิกเป็นรายการประจำ จะใช้ id เดิมของต้นแบบ)
+  const isTmpl=!inAdd&&t[bEType].some(i=>i.id===bEId);
   const tmplItem=t[bEType].find(i=>i.id===bEId);
   const item=getMI(cy,cm)[bEType].find(i=>i.id===bEId);
   if(isTmpl){
